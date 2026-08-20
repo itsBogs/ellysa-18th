@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
@@ -101,7 +101,18 @@
     <div id="hearts-burst"></div>
   </div>
 
-  <!-- ── Phase 4: Wishing Well ── -->
+  <!-- ── Phase 4: Debutant Message ── -->
+  <div id="bubble-debut-message" class="bubble">
+    <div class="debut-card-label">A Little Message</div>
+    <h2 id="debut-message-title">For the Debutant</h2>
+    <div class="divider">✦</div>
+    <div class="debut-message-card">
+      <p id="debut-message-text"></p>
+    </div>
+    <button class="btn btn-glow" id="debut-next-btn" style="display:none;" onclick="goPhaseGift()">Continue</button>
+  </div>
+
+  <!-- ── Phase 5: Wishing Well ── -->
   <div id="bubble-wish" class="bubble">
     <span class="bubble-icon">🎁</span>
     <h2>A Gift Box for You</h2>
@@ -112,7 +123,7 @@
     <button class="btn btn-glow" id="wish-continue-btn" style="display:none;" onclick="goPhaseFinal()">Unwrap Memory 📸</button>
   </div>
 
-  <!-- ── Phase 5: Sentimental Letter (Pre-modal) ── -->
+  <!-- ── Phase 6: Sentimental Letter (Pre-modal) ── -->
   <div id="bubble-4" class="bubble">
     <span class="bubble-icon">💝</span>
     <h2>A Special Memory</h2>

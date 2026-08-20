@@ -5,6 +5,7 @@
     name: "Ellysa",
     senderName: "[Your Name]",
     phase1Text: "Hi, {name}! Today is your special day. A journey of beautiful milestones begins now... ✨",
+    debutMessage: "{name}, this moment is yours. Tonight celebrates the grace you carry, the courage you are growing, and the beautiful person you are becoming. May your 18th birthday feel like the first page of a softer, brighter chapter. Like petals opening under warm light, may your dreams unfold at the right time, may love find you in little moments, and may this night remind you how deeply you are celebrated.",
     phase4Text: "We hope this interactive story brings a huge smile to your face. Let's look back on some of the wonderful memories we share!",
     modalMessage: `"To the most amazing debutante — may your 18th year bring you endless happiness, beautiful growth, and the fulfillment of all your hearts desires. Happy Debut, {name}!"`,
     wishes: [
@@ -45,23 +46,50 @@
     if (!musicContext || !isMusicPlaying) return;
 
     const now = musicContext.currentTime;
-    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 783.99];
-    notes.forEach((freq, index) => {
-      const start = now + index * 0.42;
+    const beat = 0.86;
+    const progression = [
+      { bass: 130.81, chord: [261.63, 329.63, 392.00], melody: [523.25, 493.88] },
+      { bass: 98.00, chord: [196.00, 246.94, 329.63], melody: [392.00, 440.00] },
+      { bass: 110.00, chord: [220.00, 261.63, 349.23], melody: [523.25, 587.33] },
+      { bass: 87.31, chord: [174.61, 220.00, 261.63], melody: [392.00, 349.23] }
+    ];
+
+    const playPianoTone = (freq, start, duration, volume, type = 'triangle') => {
       const osc = musicContext.createOscillator();
       const gain = musicContext.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
+      const filter = musicContext.createBiquadFilter();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1200, start);
+      filter.frequency.exponentialRampToValueAtTime(420, start + duration);
+
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.045, start + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
-      osc.connect(gain);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
       gain.connect(musicContext.destination);
       osc.start(start);
-      osc.stop(start + 0.38);
+      osc.stop(start + duration + 0.04);
+    };
+
+    progression.forEach((bar, barIndex) => {
+      const barStart = now + barIndex * beat * 4;
+      playPianoTone(bar.bass, barStart, beat * 3.8, 0.035, 'sine');
+
+      bar.chord.forEach((freq, noteIndex) => {
+        playPianoTone(freq, barStart + noteIndex * 0.045, beat * 3.1, 0.018, 'triangle');
+      });
+
+      bar.melody.forEach((freq, noteIndex) => {
+        playPianoTone(freq, barStart + beat * (1.45 + noteIndex * 1.05), beat * 1.35, 0.022, 'triangle');
+      });
     });
 
-    musicTimer = setTimeout(scheduleMusicLoop, notes.length * 420);
+    musicTimer = setTimeout(scheduleMusicLoop, progression.length * beat * 4000);
   }
 
   function setMusicButton() {
@@ -404,11 +432,11 @@
 
       startTogetherDance();
 
-      // Transition to Wishing Well
+      // Let the debut dance breathe before the next message.
       setTimeout(() => {
         scene.classList.add('faded');
-        showBubble('bubble-wish');
-      }, 2800);
+        showDebutMessage();
+      }, 10000);
 
     }, 920);
   }
@@ -429,10 +457,23 @@
   }
 
   function startTogetherDance() {
+    const boyWrap = document.getElementById('boy-wrap');
+    const girlWrap = document.getElementById('girl-wrap');
     const boyChar = document.getElementById('boy-char');
     const girlChar = document.getElementById('girl-char');
-    boyChar.classList.add('dancing', 'dance-left');
-    girlChar.classList.add('dancing', 'dance-right');
+
+    setCharacterFeet(boyWrap, 76.8, 57.8);
+    setCharacterFeet(girlWrap, 82.3, 57.4);
+    focusScenePoint(79.6);
+
+    boyChar.classList.remove('step-bob');
+    boyChar.classList.remove('dance-left', 'dance-right', 'debut-dance-boy', 'debut-dance-girl', 'dancing');
+    girlChar.classList.remove('dance-left', 'dance-right', 'debut-dance-boy', 'debut-dance-girl', 'dancing');
+
+    setTimeout(() => {
+      boyChar.classList.add('dancing', 'debut-dance-boy');
+      girlChar.classList.add('dancing', 'debut-dance-girl');
+    }, 240);
   }
 
   function burstHearts(girlRect, sceneRect) {
@@ -480,6 +521,28 @@
         document.getElementById('wish-continue-btn').style.display = 'inline-block';
       });
     }, 600);
+  }
+
+  function showDebutMessage() {
+    const nextBtn = document.getElementById('debut-next-btn');
+    const textEl = document.getElementById('debut-message-text');
+
+    document.getElementById('debut-message-title').textContent = 'For the Debutant';
+    nextBtn.style.display = 'none';
+    nextBtn.textContent = 'Continue';
+
+    showBubble('bubble-debut-message', () => {
+      typewrite(textEl, fill(CONFIG.debutMessage), 42, () => {
+        setTimeout(() => {
+          nextBtn.style.display = 'inline-block';
+        }, 900);
+      });
+    });
+  }
+
+  function goPhaseGift() {
+    hideBubble('bubble-debut-message');
+    showBubble('bubble-wish');
   }
 
   function goPhaseFinal() {
